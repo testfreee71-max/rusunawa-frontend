@@ -214,9 +214,7 @@ class _BookingCard extends StatelessWidget {
   }
 
   Future<void> _openDetail(BuildContext context) async {
-    await AppState.instance.refreshBookings();
-    if (!context.mounted) return;
-    Navigator.push(
+    await Navigator.push(
       context,
       MaterialPageRoute<void>(
         builder: (_) => BookingDetailScreen(bookingId: booking.id),

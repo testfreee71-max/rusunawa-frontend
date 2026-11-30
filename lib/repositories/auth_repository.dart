@@ -54,6 +54,11 @@ class AuthRepository {
         (await api.request('profile'))['data'] as Map,
       );
 
+  Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> fields) async =>
+      Map<String, dynamic>.from(
+        (await api.request('profile', method: 'PUT', data: fields))['data'] as Map,
+      );
+
   Future<void> logout() async {
     try {
       await api.request('logout', method: 'POST');

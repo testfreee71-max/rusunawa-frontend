@@ -221,8 +221,21 @@ class AppState extends ChangeNotifier {
   // USER METHODS
   // =========================
 
-  void updateUser(UserProfile updatedUser) {
-    user = updatedUser;
+  Future<void> updateUser(UserProfile updatedUser) async {
+    final birth = updatedUser.birthDate;
+    final data = await auth.repository.updateProfile({
+      'name': updatedUser.name,
+      'nim': updatedUser.nim,
+      'email': updatedUser.email,
+      'phone': updatedUser.phone,
+      'study_program': updatedUser.studyProgram,
+      'birth_date': birth == null ? null :
+          '${birth.year.toString().padLeft(4, '0')}-${birth.month.toString().padLeft(2, '0')}-${birth.day.toString().padLeft(2, '0')}',
+      'gender': updatedUser.gender.isEmpty ? null : updatedUser.gender,
+      'address': updatedUser.address,
+    });
+    if (!isLoggedIn) return;
+    user = AuthViewModel.parse(data);
     notifyListeners();
   }
 

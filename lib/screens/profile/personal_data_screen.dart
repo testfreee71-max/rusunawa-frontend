@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../viewmodels/auth_view_model.dart';
 
 import '../../core/app_colors.dart';
 import '../../core/app_state.dart';
@@ -94,7 +95,10 @@ class _PersonalDataScreenState extends State<PersonalDataScreen> {
     }
   }
 
-  void _save() {
+  bool _saving = false;
+
+  Future<void> _save() async {
+    if (_saving) return;
     if (!_formKey.currentState!.validate()) return;
 
     final currentUser = AppState.instance.user;
@@ -110,7 +114,19 @@ class _PersonalDataScreenState extends State<PersonalDataScreen> {
       address: _addressController.text.trim(),
     );
 
-    AppState.instance.updateUser(updatedUser);
+    setState(() => _saving = true);
+    try {
+      await AppState.instance.updateUser(updatedUser);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthViewModel.message(e))),
+      );
+      return;
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -301,7 +317,7 @@ class _PersonalDataScreenState extends State<PersonalDataScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    AppButton(label: 'Simpan Perubahan', onPressed: _save),
+                    AppButton(label: _saving ? 'Menyimpan...' : 'Simpan Perubahan', onPressed: _save),
                   ],
                 ),
               ),
