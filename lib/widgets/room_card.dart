@@ -5,10 +5,7 @@ import '../core/app_state.dart';
 import '../core/app_text_styles.dart';
 import '../models/room.dart';
 
-enum RoomCardType {
-  vertical,
-  horizontal,
-}
+enum RoomCardType { vertical, horizontal }
 
 class RoomCard extends StatelessWidget {
   const RoomCard({
@@ -25,22 +22,13 @@ class RoomCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return type == RoomCardType.horizontal
-        ? _HorizontalRoomCard(
-      room: room,
-      onTap: onTap,
-    )
-        : _VerticalRoomCard(
-      room: room,
-      onTap: onTap,
-    );
+        ? _HorizontalRoomCard(room: room, onTap: onTap)
+        : _VerticalRoomCard(room: room, onTap: onTap);
   }
 }
 
 class _VerticalRoomCard extends StatelessWidget {
-  const _VerticalRoomCard({
-    required this.room,
-    this.onTap,
-  });
+  const _VerticalRoomCard({required this.room, this.onTap});
 
   final Room room;
   final VoidCallback? onTap;
@@ -48,8 +36,8 @@ class _VerticalRoomCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 156,
-      height: 182,
+      width: 190,
+      height: 232,
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(14),
@@ -76,13 +64,15 @@ class _VerticalRoomCard extends StatelessWidget {
                     top: Radius.circular(14),
                   ),
                   child: SizedBox(
-                    height: 84,
+                    height: 120,
                     width: double.infinity,
                     child: Stack(
                       children: <Widget>[
                         Positioned.fill(
                           child: _RoomImage(
-                            imageUrl: room.images.first,
+                            imageUrl: room.images.isNotEmpty
+                                ? room.images.first
+                                : "",
                           ),
                         ),
                         Positioned(
@@ -140,10 +130,7 @@ class _VerticalRoomCard extends StatelessWidget {
 }
 
 class _HorizontalRoomCard extends StatelessWidget {
-  const _HorizontalRoomCard({
-    required this.room,
-    this.onTap,
-  });
+  const _HorizontalRoomCard({required this.room, this.onTap});
 
   final Room room;
   final VoidCallback? onTap;
@@ -180,7 +167,7 @@ class _HorizontalRoomCard extends StatelessWidget {
                     width: 96,
                     height: 88,
                     child: _RoomImage(
-                      imageUrl: room.images.first,
+                      imageUrl: room.images.isNotEmpty ? room.images.first : "",
                     ),
                   ),
                 ),
@@ -244,10 +231,7 @@ class _PriceText extends StatelessWidget {
       TextSpan(
         children: <InlineSpan>[
           TextSpan(text: 'Gratis', style: AppTextStyles.bodySmallBold),
-          TextSpan(
-            text: ' (Subsidi Kampus)',
-            style: AppTextStyles.bodySmall,
-          ),
+          TextSpan(text: ' (Subsidi Kampus)', style: AppTextStyles.bodySmall),
         ],
       ),
       maxLines: 1,
@@ -319,48 +303,37 @@ class _FavoriteButton extends StatelessWidget {
       listenable: state,
       builder: (context, _) {
         final isFavorite = state.rooms.any(
-              (item) => item.id == room.id && item.isFavorite,
+          (item) => item.id == room.id && item.isFavorite,
         );
 
         final icon = Icon(
-          isFavorite
-              ? Icons.favorite_rounded
-              : Icons.favorite_border_rounded,
+          isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
           size: iconSize,
-          color: isFavorite
-              ? AppColors.favorite
-              : AppColors.favoriteOff,
+          color: isFavorite ? AppColors.favorite : AppColors.favoriteOff,
         );
 
         return Material(
-          color: showBackground
-              ? AppColors.surface
-              : Colors.transparent,
+          color: showBackground ? AppColors.surface : Colors.transparent,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
-            onTap: state.favoriteBusy ||
-                state.roomsLoading ||
-                !state.isLoggedIn
+            onTap: state.favoriteBusy || state.roomsLoading || !state.isLoggedIn
                 ? null
                 : () async {
-              final success =
-              await state.toggleFavorite(room.id);
+                    final success = await state.toggleFavorite(room.id);
 
-              if (!context.mounted) return;
+                    if (!context.mounted) return;
 
-              if (!success) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      state.favoriteError ??
-                          'Gagal mengubah favorit.',
-                    ),
-                  ),
-                );
-              }
-            },
+                    if (!success) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            state.favoriteError ?? 'Gagal mengubah favorit.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
             child: SizedBox(
               width: size,
               height: size,
@@ -390,19 +363,11 @@ class _RoomInfoRow extends StatelessWidget {
         const SizedBox(width: 2),
         Text('${room.capacity} orang', style: AppTextStyles.bodySmall),
         const SizedBox(width: 5),
-        const Icon(
-          Icons.ac_unit_rounded,
-          size: 10,
-          color: AppColors.textMuted,
-        ),
+        const Icon(Icons.ac_unit_rounded, size: 10, color: AppColors.textMuted),
         const SizedBox(width: 2),
         Text('AC', style: AppTextStyles.bodySmall),
         const SizedBox(width: 5),
-        const Icon(
-          Icons.wifi_rounded,
-          size: 11,
-          color: AppColors.textMuted,
-        ),
+        const Icon(Icons.wifi_rounded, size: 11, color: AppColors.textMuted),
         const SizedBox(width: 2),
         Text('WiFi', style: AppTextStyles.bodySmall),
       ],
@@ -430,9 +395,7 @@ class _AvailabilityBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Icon(
-            available
-                ? Icons.check_circle_rounded
-                : Icons.cancel_rounded,
+            available ? Icons.check_circle_rounded : Icons.cancel_rounded,
             size: 10,
             color: foreground,
           ),

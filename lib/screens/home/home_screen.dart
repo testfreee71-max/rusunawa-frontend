@@ -7,10 +7,10 @@ import '../../widgets/room_card.dart';
 import '../rooms/room_detail_screen.dart';
 import 'notification_sheet.dart';
 
-const double _heroGap = 50; // search bar -> banner
-const double _heroBottom = 50; // banner -> sheet putih
+const double _heroGap = 24; // search bar -> banner
+const double _heroBottom = 28; // banner -> sheet putih
 const double _sheetRadius = 24; // foto menjulur sedalam ini di bawah sheet
-const bool _lockScroll = true;
+const bool _lockScroll = false;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -49,40 +49,45 @@ class _HomeScreenState extends State<HomeScreen> {
         return Scaffold(
           backgroundColor: AppColors.background,
           // Tanpa efek stretch/bounce di ujung scroll (penyebab "goyang").
-          body: RefreshIndicator(onRefresh: state.refreshRooms, child: ScrollConfiguration(
-            behavior: ScrollConfiguration.of(context).copyWith(
-              overscroll: false,
-              physics: const ClampingScrollPhysics(),
-            ),
-            child: SingleChildScrollView(
-              physics: _lockScroll ? const NeverScrollableScrollPhysics() : const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                children: <Widget>[
-                  // Foto gedung ikut tinggi konten hero, jadi tidak ada gap biru.
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: <Widget>[
-                      const Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        // Menjulur ke bawah sheet supaya sudut membulatnya
-                        // menampilkan foto, bukan warna polos.
-                        bottom: -_sheetRadius,
-                        child: _HeroBackground(),
-                      ),
-                      _HeroContent(
-                        topPadding: topPadding,
-                        searchController: _searchController,
-                        onSearch: _submitSearch,
-                      ),
-                    ],
-                  ),
-                  _HomeSheet(state: state),
-                ],
+          body: RefreshIndicator(
+            onRefresh: state.refreshRooms,
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                overscroll: false,
+                physics: const ClampingScrollPhysics(),
+              ),
+              child: SingleChildScrollView(
+                physics: _lockScroll
+                    ? const NeverScrollableScrollPhysics()
+                    : const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  children: <Widget>[
+                    // Foto gedung ikut tinggi konten hero, jadi tidak ada gap biru.
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: <Widget>[
+                        const Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          // Menjulur ke bawah sheet supaya sudut membulatnya
+                          // menampilkan foto, bukan warna polos.
+                          bottom: -_sheetRadius,
+                          child: _HeroBackground(),
+                        ),
+                        _HeroContent(
+                          topPadding: topPadding,
+                          searchController: _searchController,
+                          onSearch: _submitSearch,
+                        ),
+                      ],
+                    ),
+                    _HomeSheet(state: state),
+                  ],
+                ),
               ),
             ),
-          )),
+          ),
         );
       },
     );
@@ -196,10 +201,7 @@ class _HeroContent extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          _SearchBar(
-            controller: searchController,
-            onSubmitted: onSearch,
-          ),
+          _SearchBar(controller: searchController, onSubmitted: onSearch),
           const SizedBox(height: _heroGap),
           const _CampusBanner(),
         ],
@@ -221,9 +223,7 @@ class _Avatar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.15),
-        ),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -235,10 +235,7 @@ class _Avatar extends StatelessWidget {
 }
 
 class _SearchBar extends StatelessWidget {
-  const _SearchBar({
-    required this.controller,
-    required this.onSubmitted,
-  });
+  const _SearchBar({required this.controller, required this.onSubmitted});
 
   final TextEditingController controller;
   final ValueChanged<String> onSubmitted;
@@ -286,7 +283,7 @@ class _CampusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      height: 135,
+      height: 160,
       alignment: Alignment.centerLeft,
       padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
       decoration: BoxDecoration(
@@ -531,32 +528,45 @@ class _AvailabilitySection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 190,
-          child: state.roomsLoading ? const Center(child: CircularProgressIndicator())
-            : state.roomsError != null ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(state.roomsError!, textAlign: TextAlign.center),
-                TextButton(onPressed: state.refreshRooms, child: const Text('Coba Lagi')),
-              ])) : rooms.isEmpty ? const Center(child: Text('Belum ada kamar')) : ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-            itemCount: rooms.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final room = rooms[index];
+          height: 240,
+          child: state.roomsLoading
+              ? const Center(child: CircularProgressIndicator())
+              : state.roomsError != null
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(state.roomsError!, textAlign: TextAlign.center),
+                      TextButton(
+                        onPressed: state.refreshRooms,
+                        child: const Text('Coba Lagi'),
+                      ),
+                    ],
+                  ),
+                )
+              : rooms.isEmpty
+              ? const Center(child: Text('Belum ada kamar'))
+              : ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                  itemCount: rooms.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) {
+                    final room = rooms[index];
 
-              return RoomCard(
-                room: room,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => RoomDetailScreen(roomId: room.id),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
+                    return RoomCard(
+                      room: room,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => RoomDetailScreen(roomId: room.id),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
         ),
       ],
     );
